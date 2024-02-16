@@ -6,7 +6,7 @@ from typing import Optional
 
 from sciphi_r2r.core import (GenerationConfig, LLMProvider,
                              LoggingDatabaseConnection, RAGPipeline,
-                             SearchResult, log_execution_to_db)
+                             VectorSearchResult, log_execution_to_db)
 from sciphi_r2r.embeddings import OpenAIEmbeddingProvider
 from sciphi_r2r.vector_dbs import PGVectorDB
 
@@ -43,14 +43,14 @@ class BasicRAGPipeline(RAGPipeline):
         return query
 
     @log_execution_to_db
-    def retrieve_chunks(
+    def search(
         self,
         transformed_query: str,
         filters: dict,
         limit: int,
         search_type="semantic",
-    ) -> list[SearchResult]:
-        logger.debug(f"Retrieving chunks for query: {transformed_query}")
+    ) -> list[VectorSearchResult]:
+        logger.debug(f"Retrieving results for query: {transformed_query}")
 
         results = self.db.search(
             query_vector=self.embeddings_provider.get_embedding(
@@ -60,15 +60,17 @@ class BasicRAGPipeline(RAGPipeline):
             filters=filters,
             limit=limit,
         )
-        logger.debug(f"Retrieved the raw chunks shown:\n{results}\n")
+        logger.debug(f"Retrieved the raw results shown:\n{results}\n")
         return results
 
-    def rerank_chunks(self, chunks: list[SearchResult]) -> list[SearchResult]:
+    def rerank_results(
+        self, results: list[VectorSearchResult]
+    ) -> list[VectorSearchResult]:
         # Placeholder for reranking logic - A unit transformation.
-        return chunks
+        return results
 
-    def _format_chunks(self, chunks: list[SearchResult]) -> str:
-        return "\n\n".join([ele.metadata["text"] for ele in chunks])
+    def _format_results(self, results: list[VectorSearchResult]) -> str:
+        return "\n\n".join([ele.metadata["text"] for ele in results])
 
     def _get_extra_args(self, query, context):
         return {}
