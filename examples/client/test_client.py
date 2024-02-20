@@ -6,19 +6,6 @@ from sciphi_r2r.client import SciPhiR2RClient
 base_url = "http://localhost:8000"  # Change this to your actual API base URL
 client = SciPhiR2RClient(base_url)
 
-# Example file path for upload
-# file_path = "config.json"  # Ensure this file exists in your script's directory
-
-# Upload and process a file
-# upload_response = client.upload_and_process_file(file_path)
-# print("Upload and Process File Response:", upload_response)
-import uuid
-
-from sciphi_r2r.client import SciPhiR2RClient
-
-# Initialize the client with the base URL of your API
-base_url = "http://localhost:8000"  # Change this to your actual API base URL
-client = SciPhiR2RClient(base_url)
 
 # Upsert a single entry
 entry_response = client.upsert_entry(
@@ -62,8 +49,24 @@ print("Deletion Response:", response)
 search_response = client.search("test", 5, filters={"tags": "bulk"})
 print("Search w/ filter + deletion Response:", search_response)
 
-# Execute a RAG completion
-rag_completion_response = client.rag_completion(
-    "What is the test?", 5
+# Example file path for upload
+file_path = "examples/client/test.pdf"  # Ensure this file exists in your script's directory
+
+# # Upload and process a file
+document_id = str(uuid.uuid5(uuid.NAMESPACE_DNS, "doc 1"))  # document_id
+metadata = {"tags": ["example", "test"]}  # metadata
+settings = {}  # settings
+upload_response = client.upload_and_process_file(
+    document_id, file_path, metadata, settings
 )
+print("Upload and Process File Response:", upload_response)
+
+# Perform a search on this file
+search_response = client.search(
+    "what is a cool physics equation?", 5, filters={"document_id": document_id}
+)
+print("Search w/ filter + deletion Response:", search_response)
+
+# Execute a RAG completion
+rag_completion_response = client.rag_completion("What is the test?", 5)
 print("RAG Completion Response:", rag_completion_response)
