@@ -21,11 +21,7 @@ class OpenAIConfig(LLMConfig):
 
 class OpenAILLM(LLMProvider):
     """A concrete class for creating OpenAI models."""
-
-    PROMPT_MEASUREMENT_PREFIX = (
-        "<DUMMY PADDING, LOOKUP ACTUAL STRUCTUER LATER>"
-    )
-
+ 
     def __init__(
         self,
         config: OpenAIConfig,
@@ -34,6 +30,10 @@ class OpenAILLM(LLMProvider):
     ) -> None:
         logger.info(f"Initializing `OpenAILLM` with config: {config}")
         super().__init__()
+        if not isinstance(config, OpenAIConfig):
+            raise ValueError(
+                "The provided config must be an instance of OpenAIConfig."
+            )
         self.config: OpenAIConfig = config
 
         try:
@@ -62,13 +62,7 @@ class OpenAILLM(LLMProvider):
         """Get a completion from the OpenAI API based on the provided messages."""
 
         # Create a dictionary with the default arguments
-        args = self._get_base_args(
-            generation_config,
-            OpenAILLM.PROMPT_MEASUREMENT_PREFIX
-            + f"{OpenAILLM.PROMPT_MEASUREMENT_PREFIX}\n\n".join(
-                [m["content"] for m in messages]
-            ),
-        )
+        args = self._get_base_args(generation_config)
 
         args["messages"] = messages
 
@@ -88,7 +82,7 @@ class OpenAILLM(LLMProvider):
     ) -> Completion:
         """Get an instruction completion from the OpenAI API based on the provided prompt."""
 
-        args = self._get_base_args(generation_config, prompt)
+        args = self._get_base_args(generation_config)
 
         args["prompt"] = prompt
 
@@ -98,12 +92,11 @@ class OpenAILLM(LLMProvider):
     def _get_base_args(
         self,
         generation_config: GenerationConfig,
-        prompt=None,
     ) -> dict:
         """Get the base arguments for the OpenAI API."""
 
         args = {
-            "model": generation_config.model_name,
+            "model": generation_config.model,
             "temperature": generation_config.temperature,
             "top_p": generation_config.top_p,
             "stream": generation_config.do_stream,
